@@ -1,0 +1,43 @@
+# Builds func with this func-go and runs func's Go e2e tests on pull
+# requests and pushes to main: first the smoke tests, which need no
+# cluster, then every matrix test on a kind cluster. A change that breaks
+# Go functions fails here, before it merges. The tests live in
+# knative/func: see its middleware-e2e.yaml.
+# A change to an API that func's scaffolding calls keeps the old one working
+# until func's scaffolding on main no longer calls it: func moves to a new
+# func-go API only once it is released.
+name: func E2E
+
+on:
+  pull_request:
+    branches: [ 'main' ]
+    paths-ignore:
+      - '**.md'
+      - 'OWNERS'
+      - 'OWNERS_ALIASES'
+      - 'LICENSE'
+  push:
+    branches: [ 'main' ]
+    paths-ignore:
+      - '**.md'
+      - 'OWNERS'
+      - 'OWNERS_ALIASES'
+      - 'LICENSE'
+
+permissions: {}
+
+concurrency:
+  # A newer push to a pull request, or to main, cancels its run.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    permissions:
+      contents: read
+    # Not pinned to a commit: it should test against func main.
+    uses: knative/func/.github/workflows/middleware-e2e.yaml@main
+    with:
+      runtime: go
+      middleware-repository: ${{ github.repository }}
+      middleware-ref: ${{ github.sha }}
