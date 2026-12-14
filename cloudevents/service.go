@@ -159,7 +159,7 @@ func newCloudeventHandler(f any) http.Handler {
 		h = dh.Handler
 	} else {
 		// Instanced Functions implement one of the defined interfaces.
-		h = GetReceiverFn(f)
+		h = getReceiverFn(f)
 	}
 
 	// Dispatch through a plain, concurrent handler rather than the CloudEvents
